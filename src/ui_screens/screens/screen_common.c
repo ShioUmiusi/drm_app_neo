@@ -33,6 +33,7 @@ void ui_header(lv_obj_t *root, const char *title)
 #endif
     lv_image_set_pivot(logo, 0, 0);
     lv_image_set_scale(logo, 128 * UI_SCALE);
+    lv_obj_set_style_bg_opa(logo, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     lv_obj_t *t = lv_label_create(root);
     lv_obj_set_pos(t, S(55), S(14));
