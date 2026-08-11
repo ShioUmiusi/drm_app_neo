@@ -7,18 +7,21 @@
 #include "styles.h"
 #include "ui_backend.h"
 #include "ui_metrics.h"
+#include "ui/ui_theme.h"
+#include "config.h"
 
 // 干员列表：焦点驱动的虚拟滚动 —— 只建 UI_OPLIST_VISIBLE_SLOTS 个槽位循环复用，
 // 不随干员数线性增长 (弱端省 RAM)。移植自原 actions_oplist.c。
 typedef struct {
-    lv_obj_t *cont;     // 槽位外层(决定行高/间距)
-    lv_obj_t *btn;      // 可聚焦按钮
+    lv_obj_t *cont;
+    lv_obj_t *btn;
     lv_obj_t *logo;
     lv_obj_t *name;
     lv_obj_t *desc;
     lv_obj_t *sd;
-    lv_obj_t *res; // 分辨率角标 (SD 上方)
-    int       op_index; // 当前绑定干员，-1=空
+    lv_obj_t *res;
+    lv_obj_t *bar1, *bar2, *bar3;  // 主题风格条
+    int       op_index;
 } oplist_slot_t;
 
 static struct {
@@ -172,6 +175,20 @@ static void slot_focus_cb(lv_event_t *e)
     if (foc) lv_obj_scroll_to_view_recursive(foc, LV_ANIM_OFF);
 }
 
+// 过渡动画：border_color 淡入 + 同时压制 bg_color/bg_opa 不被主题动画覆盖
+static const lv_style_prop_t s_op_border_props[] = {
+    LV_STYLE_BORDER_COLOR,
+    LV_STYLE_BG_COLOR,
+    LV_STYLE_BG_OPA,
+    LV_STYLE_PROP_INV,
+};
+static const lv_style_transition_dsc_t s_op_focus_trans = {
+    .props    = s_op_border_props,
+    .time     = 150,
+    .delay    = 0,
+    .path_xcb = lv_anim_path_ease_out,
+};
+
 static void make_slot(int i)
 {
     oplist_slot_t *s = &self.slots[i];
@@ -187,21 +204,44 @@ static void make_slot(int i)
     s->btn = lv_button_create(s->cont);
     lv_obj_set_size(s->btn, lv_pct(100), lv_pct(100));
     add_style_op_btn(s->btn);
+    lv_obj_set_style_radius(s->btn, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    // 预占 5px 左边框空间 (透明)，聚焦时只换颜色不挤布局
+    lv_obj_set_style_border_side(s->btn, LV_BORDER_SIDE_LEFT, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_width(s->btn, S(10), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_opa(s->btn, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(s->btn, ui_color(UI_C_NEUTRAL), LV_PART_MAIN | LV_STATE_HOVERED);
     // 选中改到 SHORT_CLICKED(松开触发)，给长按让路：长按=进排序模式，短按=选中/落位
     lv_obj_add_event_cb(s->btn, slot_click_cb, LV_EVENT_SHORT_CLICKED, s);
     lv_obj_add_event_cb(s->btn, slot_longpress_cb, LV_EVENT_LONG_PRESSED, s);
     lv_obj_add_event_cb(s->btn, slot_focus_cb, LV_EVENT_FOCUSED, s);
-    lv_obj_remove_flag(s->btn, LV_OBJ_FLAG_SCROLL_ON_FOCUS); // 关默认动画滚动，改由 focus cb 无动画滚
+    lv_obj_remove_flag(s->btn, LV_OBJ_FLAG_SCROLL_ON_FOCUS);
 
-    // 排序模式"拎起"高亮：被拎的槽打 USER_1 —— 整块换醒目橙底，
-    // 与普通(灰底)/焦点(青底)明显拉开，一眼看出该项正处于"可上下移动"状态。
-    lv_obj_set_style_bg_color(s->btn, lv_color_hex(0xF07000), LV_PART_MAIN | LV_STATE_USER_1);
+    // 聚焦态：左侧 5px primary 高亮条 + 150ms 淡入；底色锁中性
+    lv_obj_set_style_border_color(s->btn, ui_color(UI_C_PRIMARY), LV_PART_MAIN | LV_STATE_FOCUSED);
+    lv_obj_set_style_border_side(s->btn, LV_BORDER_SIDE_LEFT, LV_PART_MAIN | LV_STATE_FOCUSED);
+    lv_obj_set_style_border_width(s->btn, S(10), LV_PART_MAIN | LV_STATE_FOCUSED);
+    lv_obj_set_style_border_opa(s->btn, LV_OPA_COVER, LV_PART_MAIN | LV_STATE_FOCUSED);
+    lv_obj_set_style_bg_color(s->btn, ui_color(UI_C_NEUTRAL), LV_PART_MAIN | LV_STATE_FOCUSED);
+    lv_obj_set_style_bg_opa(s->btn, LV_OPA_COVER, LV_PART_MAIN | LV_STATE_FOCUSED);
+    lv_obj_set_style_transition(s->btn, &s_op_focus_trans, LV_PART_MAIN | LV_STATE_FOCUSED);
+
+    // 排序模式"拎起"：左侧 10px 橙色高亮条 + 150ms 淡入；底色锁中性
+    lv_obj_set_style_border_color(s->btn, lv_color_hex(0xF07000), LV_PART_MAIN | LV_STATE_USER_1);
+    lv_obj_set_style_border_side(s->btn, LV_BORDER_SIDE_LEFT, LV_PART_MAIN | LV_STATE_USER_1);
+    lv_obj_set_style_border_width(s->btn, S(10), LV_PART_MAIN | LV_STATE_USER_1);
+    lv_obj_set_style_border_opa(s->btn, LV_OPA_COVER, LV_PART_MAIN | LV_STATE_USER_1);
+    lv_obj_set_style_bg_color(s->btn, ui_color(UI_C_NEUTRAL), LV_PART_MAIN | LV_STATE_USER_1);
     lv_obj_set_style_bg_opa(s->btn, LV_OPA_COVER, LV_PART_MAIN | LV_STATE_USER_1);
+    lv_obj_set_style_transition(s->btn, &s_op_focus_trans, LV_PART_MAIN | LV_STATE_USER_1);
 
     s->logo = lv_image_create(s->btn);
     lv_obj_set_pos(s->logo, 0, 0);
     lv_obj_set_size(s->logo, S(64), S(64));
     lv_image_set_inner_align(s->logo, LV_IMAGE_ALIGN_STRETCH);
+    lv_obj_set_style_outline_width(s->logo, 1, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_outline_opa(s->logo, LV_OPA_COVER, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_outline_color(s->logo, lv_color_white(), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_radius(s->logo, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     s->name = lv_label_create(s->btn);
     lv_obj_set_pos(s->name, S(68), 0);
@@ -210,20 +250,50 @@ static void make_slot(int i)
     add_style_label_large(s->name);
 
     s->desc = lv_label_create(s->btn);
-    lv_obj_set_pos(s->desc, S(68), S(32));
-    lv_obj_set_size(s->desc, S(213), S(32));
+    lv_obj_set_pos(s->desc, S(68), S(35));
+    lv_obj_set_size(s->desc, S(190), S(32));
     lv_label_set_long_mode(s->desc, LV_LABEL_LONG_DOT);
     add_style_label_small(s->desc);
+    lv_obj_set_style_text_line_space(s->desc, -1, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_color(s->desc, ui_color(UI_C_ACCENT2), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_side(s->desc, LV_BORDER_SIDE_LEFT, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_width(s->desc, 5, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_post(s->desc, false, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_left(s->desc, 4, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    // res 在上、sd 在下，竖直堆叠。角标加了上下 padding 变高，两者需拉开间距避免重叠。
-    s->sd = lv_label_create(s->btn);
-    lv_obj_set_pos(s->sd, S(281), S(52));
-    add_style_sd_flag(s->sd);
-    lv_label_set_text(s->sd, "数据");
+    // 主题风格条 (三个，默认同色，多色方案可拼色)
+    s->bar1 = lv_obj_create(s->btn);
+    lv_obj_set_pos(s->bar1, S(72), S(29));
+    lv_obj_set_size(s->bar1, S(62), S(3));
+    add_style_theme_stripe(s->bar1);
+    lv_obj_set_style_bg_color(s->bar1, ui_color(UI_C_STRIPE1), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_clear_flag(s->bar1, LV_OBJ_FLAG_SCROLLABLE);
+
+    s->bar2 = lv_obj_create(s->btn);
+    lv_obj_set_pos(s->bar2, S(134), S(29));
+    lv_obj_set_size(s->bar2, S(62), S(3));
+    add_style_theme_stripe(s->bar2);
+    lv_obj_set_style_bg_color(s->bar2, ui_color(UI_C_STRIPE2), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_clear_flag(s->bar2, LV_OBJ_FLAG_SCROLLABLE);
+
+    s->bar3 = lv_obj_create(s->btn);
+    lv_obj_set_pos(s->bar3, S(196), S(29));
+    lv_obj_set_size(s->bar3, S(62), S(3));
+    add_style_theme_stripe(s->bar3);
+    lv_obj_set_style_bg_color(s->bar3, ui_color(UI_C_STRIPE3), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_clear_flag(s->bar3, LV_OBJ_FLAG_SCROLLABLE);
 
     s->res = lv_label_create(s->btn);
-    lv_obj_set_pos(s->res, S(281), S(26));
-    add_style_res_flag(s->res);
+    lv_obj_set_pos(s->res, S(262), S(26));
+    add_style_flag_compact(s->res);
+    lv_obj_set_style_bg_color(s->res, ui_color(UI_C_WARNING), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_color(s->res, lv_color_hex(0x525151), LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    s->sd = lv_label_create(s->btn);
+    lv_obj_set_pos(s->sd, S(262), S(49));
+    add_style_flag_compact(s->sd);
+    lv_obj_set_style_bg_color(s->sd, ui_color(UI_C_PRIMARY), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_label_set_text(s->sd, "数据");
 
     s->op_index = -1;
 }
@@ -237,7 +307,11 @@ static void update_slot_content(int i, int op_idx)
     lv_label_set_text(s->desc, e.desc);
     if (e.logo_path) lv_image_set_src(s->logo, e.logo_path);
     if (e.sd) lv_obj_remove_flag(s->sd, LV_OBJ_FLAG_HIDDEN);
-    else      lv_obj_add_flag(s->sd, LV_OBJ_FLAG_HIDDEN);
+    #ifdef EPASS_PC_TARGET
+        else      lv_obj_remove_flag(s->sd, LV_OBJ_FLAG_HIDDEN); // PC 强制显示看效果
+    #else
+        else      lv_obj_add_flag(s->sd, LV_OBJ_FLAG_HIDDEN);
+    #endif
     if (e.res) {
         lv_label_set_text(s->res, e.res);
         lv_obj_remove_flag(s->res, LV_OBJ_FLAG_HIDDEN);
@@ -325,14 +399,21 @@ lv_obj_t *screen_oplist_create(void)
         // margin_top，导致间距不随分辨率缩放。清零，间距全由 op_entry 的 margin_top(S(5)) 定。
         lv_obj_set_style_pad_row(self.scroll, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
         lv_obj_set_style_border_width(self.scroll, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+        lv_obj_set_style_radius(self.scroll, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
         lv_obj_set_style_bg_opa(self.scroll, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
 
         for (int i = 0; i < UI_OPLIST_VISIBLE_SLOTS; i++) make_slot(i);
         update_visible_range(0);
     }
 
-    self.refresh_btn = ui_text_button(root, 17, 327, 159, 51, UI_SEM_SUCCESS, "刷新列表", on_refresh);
-    self.menu_btn    = ui_text_button(root, 187, 327, 157, 51, UI_SEM_DEFAULT, "主菜单", on_menu);
+    self.refresh_btn = ui_text_button(root, 17, 327, 159, 51, UI_SEM_DEFAULT, "刷新列表", on_refresh);
+    lv_obj_set_style_radius(self.refresh_btn, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(self.refresh_btn, lv_color_white(), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_color(self.refresh_btn, lv_color_black(), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_shadow_width(self.refresh_btn, 8, LV_PART_MAIN | LV_STATE_DEFAULT);
+    self.menu_btn    = ui_text_button(root, 187, 327, 157, 51, UI_SEM_PRIMARY, "主菜单", on_menu);
+    lv_obj_set_style_radius(self.menu_btn, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_shadow_width(self.menu_btn, 8, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     lv_obj_add_event_cb(root, on_load_start, LV_EVENT_SCREEN_LOAD_START, NULL);
     return root;
