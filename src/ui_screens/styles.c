@@ -76,10 +76,13 @@ static lv_style_t s_main_small_def, s_main_small_foc;
 static lv_style_t s_op_btn_def,     s_op_btn_foc;
 static lv_style_t s_op_entry;       // 仅 margin，无色
 static lv_style_t s_flag_sd, s_flag_run, s_flag_fg, s_flag_notrun, s_flag_res;
+static lv_style_t s_flag_compact; // 紧凑角标 (oplist 沿用: 直角/对称pad/阴影)
 static lv_style_t s_fill_primary, s_fill_warning, s_fill_danger, s_fill_success, s_fill_neutral;
 static lv_style_t s_spinner_arc, s_log_text;
 static lv_style_t s_focus;      // 键盘焦点外框 (比主题默认更粗、随 S() 缩放)
 static lv_style_t s_screen_bg;  // 屏幕背景 (随方案换底)
+static lv_style_t s_theme_stripe; // 主题风格条 (3格色条, 跟随主题翻转颜色)
+static lv_style_t s_action_btn_def, s_action_btn_foc;   // 大按钮 (直角/阴影/聚焦双边框)
 
 static void init_flag_base(lv_style_t *s)
 {
@@ -130,6 +133,36 @@ static void styles_ensure(void)
     init_flag_base(&s_flag_fg);
     init_flag_base(&s_flag_notrun);
     init_flag_base(&s_flag_res);
+
+    // 紧凑角标：直角、对称上下 pad、16px 水平 pad、阴影
+    lv_style_init(&s_flag_compact);
+    lv_style_set_bg_opa(&s_flag_compact, 255);
+    lv_style_set_radius(&s_flag_compact, 0);
+    lv_style_set_pad_top(&s_flag_compact, 3);
+    lv_style_set_pad_bottom(&s_flag_compact, 2);
+    lv_style_set_pad_left(&s_flag_compact, 8);
+    lv_style_set_pad_right(&s_flag_compact, 16);
+    lv_style_set_text_font(&s_flag_compact, font_get(FONT_BODY, 14));
+    lv_style_set_shadow_width(&s_flag_compact, 8);
+    lv_style_set_shadow_ofs_y(&s_flag_compact, 2);
+
+    // 主题风格条：3px 高细条、无边框、无滚动
+    lv_style_init(&s_theme_stripe);
+    lv_style_set_bg_opa(&s_theme_stripe, 255);
+    lv_style_set_radius(&s_theme_stripe, 0);
+    lv_style_set_border_width(&s_theme_stripe, 0);
+
+    // 大按钮：直角、8px 阴影、预占左右透明边框 (聚焦时变色高亮)
+    lv_style_init(&s_action_btn_def);
+    lv_style_set_radius(&s_action_btn_def, 0);
+    lv_style_set_shadow_width(&s_action_btn_def, S(8));
+    lv_style_set_border_side(&s_action_btn_def, LV_BORDER_SIDE_LEFT | LV_BORDER_SIDE_RIGHT);
+    lv_style_set_border_width(&s_action_btn_def, S(10));
+    lv_style_set_border_opa(&s_action_btn_def, LV_OPA_TRANSP);
+    lv_style_set_border_post(&s_action_btn_def, true);
+
+    lv_style_init(&s_action_btn_foc);
+    lv_style_set_border_opa(&s_action_btn_foc, LV_OPA_COVER);
 
     init_fill(&s_fill_primary);
     init_fill(&s_fill_warning);
@@ -193,6 +226,10 @@ void styles_apply_palette(void)
 
     lv_style_set_outline_color(&s_focus, ui_color(UI_C_ACCENT));
     lv_style_set_bg_color(&s_screen_bg,  ui_color(UI_C_BG));
+
+    lv_style_set_text_color(&s_flag_compact, lv_color_white());
+
+    lv_style_set_border_color(&s_action_btn_foc, ui_color(UI_C_PRIMARY));
 }
 
 void add_style_main_btn(lv_obj_t *obj)
@@ -231,6 +268,11 @@ void add_style_res_flag(lv_obj_t *obj)
 {
     styles_ensure();
     lv_obj_add_style(obj, &s_flag_res, LV_PART_MAIN | LV_STATE_DEFAULT);
+}
+void add_style_flag_compact(lv_obj_t *obj)
+{
+    styles_ensure();
+    lv_obj_add_style(obj, &s_flag_compact, LV_PART_MAIN | LV_STATE_DEFAULT);
 }
 void add_style_app_bg_running(lv_obj_t *obj)
 {
@@ -287,4 +329,20 @@ void add_style_screen_bg(lv_obj_t *obj)
 {
     styles_ensure();
     lv_obj_add_style(obj, &s_screen_bg, LV_PART_MAIN | LV_STATE_DEFAULT);
+}
+
+void add_style_theme_stripe(lv_obj_t *obj)
+{
+    styles_ensure();
+    lv_obj_add_style(obj, &s_theme_stripe, LV_PART_MAIN | LV_STATE_DEFAULT);
+}
+
+void add_style_action_btn(lv_obj_t *obj)
+{
+    styles_ensure();
+    lv_obj_add_style(obj, &s_action_btn_def, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_add_style(obj, &s_action_btn_foc, LV_PART_MAIN | LV_STATE_FOCUSED);
+    /* 局部样式: 干掉默认焦点外框 (add_focusables 后加的 s_focus 会被此覆盖) */
+    lv_obj_set_style_outline_width(obj, 0, LV_PART_MAIN | LV_STATE_FOCUS_KEY);
+    lv_obj_set_style_outline_opa(obj, LV_OPA_TRANSP, LV_PART_MAIN | LV_STATE_FOCUS_KEY);
 }

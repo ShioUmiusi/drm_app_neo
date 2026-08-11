@@ -32,6 +32,7 @@ void add_style_op_btn(lv_obj_t *obj);          // 列表条目按钮 (干员/应
 void add_style_op_entry(lv_obj_t *obj);        // 列表条目外层间距
 void add_style_sd_flag(lv_obj_t *obj);         // 数据盘来源角标 (资源位于 /sd 数据盘)
 void add_style_res_flag(lv_obj_t *obj);        // 分辨率角标 "360"/"480"/"720"
+void add_style_flag_compact(lv_obj_t *obj);    // 紧凑角标 (直角/对称pad/阴影, oplist 用)
 void add_style_app_bg_running(lv_obj_t *obj);  // 应用"后台"角标
 void add_style_app_fg(lv_obj_t *obj);          // 应用"前台"角标
 void add_style_app_bg_notrunning(lv_obj_t *obj);// 应用"未运行"角标
@@ -41,6 +42,8 @@ void add_style_spinner_arc(lv_obj_t *obj);        // spinner 弧 (中性)
 void add_style_log_text(lv_obj_t *obj);           // 次要日志文字 (灰)
 void add_style_focus(lv_obj_t *obj);              // 加粗焦点外框 (可聚焦控件)
 void add_style_screen_bg(lv_obj_t *obj);          // 屏幕背景底 (随方案换)
+void add_style_theme_stripe(lv_obj_t *obj);       // 主题风格条 (oplist 条目装饰)
+void add_style_action_btn(lv_obj_t *obj);         // 大按钮 (直角/阴影/聚焦双侧高亮)
 
 // 按当前调色板 (重)着色所有共享 style；由 ui_theme_apply() 调用以随主题翻转。
 void styles_apply_palette(void);
