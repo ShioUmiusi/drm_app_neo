@@ -18,14 +18,18 @@ typedef enum {
     UI_C_WARNING,
     UI_C_DANGER,  UI_C_DANGER_FOCUS,
     UI_C_SUCCESS,
-    UI_C_ACCENT,          // 焦点青高亮 (列表条目聚焦态 / 焦点外框)
+    UI_C_ACCENT,          // 装饰色 (oplist 聚焦外框 / 装饰元素)
+    UI_C_ACCENT2,         // 次强调/装饰色 (opdesc 左边框等)
     UI_C_NEUTRAL,         // 列表条目底
     UI_C_MUTED,           // 取消/禁用/次要灰
     UI_C_SURFACE,         // 卡片/浅底 (文件管理器等)
-    UI_C_INFO,            // SD 靛蓝角标
+    UI_C_INFO,            // 角标（SD/RES)
     UI_C_ON_ACCENT,       // 强调色底上的文字 (通常白)
     UI_C_BG,              // 屏幕背景
     UI_C_TEXT,            // 文字
+    UI_C_STRIPE1,         // 主题风格条1
+    UI_C_STRIPE2,         // 主题风格条2
+    UI_C_STRIPE3,         // 主题风格条3
     UI_C_COUNT
 } ui_color_role_t;
 

@@ -12,6 +12,39 @@ typedef struct {
 } ui_theme_preset_t;
 
 static const ui_theme_preset_t s_presets[] = {
+    // Rhode — 罗德岛主题色
+    { .name = "Rhode", .dark = true, .pal = {
+        // PRIMARY        高亮蓝     聚焦/SD角标/主菜单按钮
+        [UI_C_PRIMARY]=0x4aabea, [UI_C_PRIMARY_FOCUS]=0x6cc3f5,
+        // WARNING        警示黄     res角标
+        [UI_C_WARNING]=0xf1c644,
+        // DANGER         危险红     关机/格式化
+        [UI_C_DANGER]=0xd23b3b,  [UI_C_DANGER_FOCUS]=0xe05555,
+        // SUCCESS        成功青     确认操作
+        [UI_C_SUCCESS]=0x5ABFB9,
+        // ACCENT         装饰青     聚焦外框/spinner
+        [UI_C_ACCENT]=0x5ABFB9,
+        // ACCENT2        次强调黄   opdesc左边框
+        [UI_C_ACCENT2]=0xe3cd56,
+        // NEUTRAL        卡片灰     oplist条目底
+        [UI_C_NEUTRAL]=0x444444,
+        // MUTED          图标灰     icon色
+        [UI_C_MUTED]=0x808080,
+        // SURFACE        面板灰     大背景/中性按钮底
+        [UI_C_SURFACE]=0x3a3a3a,
+        // INFO           信息蓝     (暂未使用)
+        [UI_C_INFO]=0x4aabea,
+        // ON_ACCENT      强调白     高亮底上的文字/主题色条文字
+        [UI_C_ON_ACCENT]=0xffffff,
+        // BG             屏幕灰     页面底色
+        [UI_C_BG]=0x515151,
+        // STRIPE1~3      装饰白     主题风格条(当前同色)
+        [UI_C_STRIPE1]=0xffffff, 
+        [UI_C_STRIPE2]=0xffffff, 
+        [UI_C_STRIPE3]=0xffffff 
+    } },
+
+#if 0  // ---- 旧预设 (保留备查) ----
     { .name = "深色", .dark = true, .pal = {
         [UI_C_PRIMARY]=0x20679f, [UI_C_PRIMARY_FOCUS]=0x398ed0,
         [UI_C_WARNING]=0x8b7200,
@@ -19,7 +52,8 @@ static const ui_theme_preset_t s_presets[] = {
         [UI_C_SUCCESS]=0x149b5b,
         [UI_C_ACCENT]=0x67d9ec,
         [UI_C_NEUTRAL]=0x494947, [UI_C_MUTED]=0x919197, [UI_C_SURFACE]=0x3a3a3a,
-        [UI_C_INFO]=0x2c3cbd,    [UI_C_ON_ACCENT]=0xffffff, [UI_C_BG]=0x1a1a1a } },
+        [UI_C_INFO]=0x2c3cbd,    [UI_C_ON_ACCENT]=0xffffff, [UI_C_BG]=0x1a1a1a,
+        [UI_C_STRIPE1]=0x20679f, [UI_C_STRIPE2]=0x67d9ec, [UI_C_STRIPE3]=0x20679f } },
 
     { .name = "浅色", .dark = false, .pal = {
         [UI_C_PRIMARY]=0x2f7dbf, [UI_C_PRIMARY_FOCUS]=0x4a9ad8,
@@ -28,7 +62,8 @@ static const ui_theme_preset_t s_presets[] = {
         [UI_C_SUCCESS]=0x1a9e63,
         [UI_C_ACCENT]=0x2f9fb5,
         [UI_C_NEUTRAL]=0xc8c8c6, [UI_C_MUTED]=0x9a9aa0, [UI_C_SURFACE]=0xf2f1f6,
-        [UI_C_INFO]=0x3a4bd0,    [UI_C_ON_ACCENT]=0xffffff, [UI_C_BG]=0xeceef2 } },
+        [UI_C_INFO]=0x3a4bd0,    [UI_C_ON_ACCENT]=0xffffff, [UI_C_BG]=0xeceef2,
+        [UI_C_STRIPE1]=0x2f7dbf, [UI_C_STRIPE2]=0x2f9fb5, [UI_C_STRIPE3]=0x2f7dbf } },
 
     { .name = "Nord", .dark = true, .pal = {
         [UI_C_PRIMARY]=0x5e81ac, [UI_C_PRIMARY_FOCUS]=0x81a1c1,
@@ -37,7 +72,8 @@ static const ui_theme_preset_t s_presets[] = {
         [UI_C_SUCCESS]=0x8aa872,
         [UI_C_ACCENT]=0x88c0d0,
         [UI_C_NEUTRAL]=0x434c5e, [UI_C_MUTED]=0x4c566a, [UI_C_SURFACE]=0x3b4252,
-        [UI_C_INFO]=0xb48ead,    [UI_C_ON_ACCENT]=0xffffff, [UI_C_BG]=0x2e3440 } },
+        [UI_C_INFO]=0xb48ead,    [UI_C_ON_ACCENT]=0xffffff, [UI_C_BG]=0x2e3440,
+        [UI_C_STRIPE1]=0x5e81ac, [UI_C_STRIPE2]=0x88c0d0, [UI_C_STRIPE3]=0xb48ead } },
 
     { .name = "Gruvbox", .dark = true, .pal = {
         [UI_C_PRIMARY]=0x458588, [UI_C_PRIMARY_FOCUS]=0x83a598,
@@ -46,7 +82,8 @@ static const ui_theme_preset_t s_presets[] = {
         [UI_C_SUCCESS]=0x98971a,
         [UI_C_ACCENT]=0x8ec07c,
         [UI_C_NEUTRAL]=0x3c3836, [UI_C_MUTED]=0x665c54, [UI_C_SURFACE]=0x32302f,
-        [UI_C_INFO]=0xb16286,    [UI_C_ON_ACCENT]=0xffffff, [UI_C_BG]=0x282828 } },
+        [UI_C_INFO]=0xb16286,    [UI_C_ON_ACCENT]=0xffffff, [UI_C_BG]=0x282828,
+        [UI_C_STRIPE1]=0x458588, [UI_C_STRIPE2]=0x8ec07c, [UI_C_STRIPE3]=0xb16286 } },
 
     { .name = "Solarized 深", .dark = true, .pal = {
         [UI_C_PRIMARY]=0x268bd2, [UI_C_PRIMARY_FOCUS]=0x3a9fe6,
@@ -55,7 +92,8 @@ static const ui_theme_preset_t s_presets[] = {
         [UI_C_SUCCESS]=0x859900,
         [UI_C_ACCENT]=0x2aa198,
         [UI_C_NEUTRAL]=0x073642, [UI_C_MUTED]=0x586e75, [UI_C_SURFACE]=0x073642,
-        [UI_C_INFO]=0x6c71c4,    [UI_C_ON_ACCENT]=0xffffff, [UI_C_BG]=0x002b36 } },
+        [UI_C_INFO]=0x6c71c4,    [UI_C_ON_ACCENT]=0xffffff, [UI_C_BG]=0x002b36,
+        [UI_C_STRIPE1]=0x268bd2, [UI_C_STRIPE2]=0x2aa198, [UI_C_STRIPE3]=0x6c71c4 } },
 
     { .name = "Solarized 浅", .dark = false, .pal = {
         [UI_C_PRIMARY]=0x268bd2, [UI_C_PRIMARY_FOCUS]=0x1a6fb0,
@@ -64,7 +102,9 @@ static const ui_theme_preset_t s_presets[] = {
         [UI_C_SUCCESS]=0x859900,
         [UI_C_ACCENT]=0x2aa198,
         [UI_C_NEUTRAL]=0xeee8d5, [UI_C_MUTED]=0x93a1a1, [UI_C_SURFACE]=0xeee8d5,
-        [UI_C_INFO]=0x6c71c4,    [UI_C_ON_ACCENT]=0xffffff, [UI_C_BG]=0xfdf6e3 } },
+        [UI_C_INFO]=0x6c71c4,    [UI_C_ON_ACCENT]=0xffffff, [UI_C_BG]=0xfdf6e3,
+        [UI_C_STRIPE1]=0x268bd2, [UI_C_STRIPE2]=0x2aa198, [UI_C_STRIPE3]=0x6c71c4 } },
+#endif
 };
 #define UI_THEME_COUNT ((int)(sizeof(s_presets) / sizeof(s_presets[0])))
 
