@@ -7,6 +7,7 @@
 #include "styles.h"
 #include "ui_metrics.h"
 #include "icons.h"
+#include "ui/font_registry.h"
 
 static struct {
     lv_obj_t *head;
@@ -14,6 +15,7 @@ static struct {
     char h[64];
     char t[128];
     bool t_large;   // 第二行字号 (show_impl 记录,create 懒建时也要按它应用)
+    lv_obj_t *menu_btn;
     void (*on_proceed)(void);
     void (*on_cancel)(void);
 } self;
@@ -48,7 +50,7 @@ lv_obj_t *screen_confirm_create(void)
     add_style_fill(root, UI_SEM_WARNING);
 
     lv_obj_t *icon = lv_label_create(root);
-    lv_obj_set_pos(icon, S(14), S(4)); add_style_fa_label(icon);
+    lv_obj_set_pos(icon, S(14), S(2)); add_style_fa_label(icon);
     lv_label_set_text(icon, UI_ICON_TRIANGLE_EXCLAMATION);
 
     self.head = lv_label_create(root);
@@ -60,8 +62,16 @@ lv_obj_t *screen_confirm_create(void)
     set_style_label_size(self.title, self.t_large);
     lv_label_set_text(self.title, self.t);
 
-    ui_text_button(root, 28, 70, 149, 51, UI_SEM_NEUTRAL, "取消", on_cancel);
-    ui_text_button(root, 187, 69, 147, 52, UI_SEM_DANGER, "确定", on_proceed);
+    lv_obj_t *btns[2];
+    btns[0] = ui_text_button(root, S(0), S(70), S(180), S(51), UI_SEM_NEUTRAL, UI_ICON_CIRCLE_XMARK, on_cancel);
+    btns[1] = ui_text_button(root, S(180), S(70), S(180), S(51), UI_SEM_DANGER, UI_ICON_CIRCLE_CHECK, on_proceed);
+    self.menu_btn = btns[1];
+
+    for (int i = 0; i < 2; i++) {
+        lv_obj_t *b = btns[i];
+        add_style_action_btn(b);
+        lv_obj_set_style_text_font(lv_obj_get_child(b, 0), font_get(FONT_ICON, 30), LV_PART_MAIN | LV_STATE_DEFAULT);
+    }
 
     return root;
 }
